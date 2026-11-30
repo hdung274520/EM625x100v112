@@ -169,7 +169,7 @@ impl Mouse<HidDevice> {
     }
 }
 
-// `&mut self` on every command replaces the Python lock: one owner at a time.
+// `&mut self` on every command: one owner at a time, no lock needed.
 impl<T: Transport> Mouse<T> {
     pub fn new(transport: T, mode: &'static str) -> Self {
         Self {

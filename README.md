@@ -10,7 +10,7 @@ Hỗ trợ đầu thu không dây USB `248a:5b2f` và cáp USB `248a:5b2e`.
 | Hệ điều hành | Tình trạng |
 |---|---|
 | Linux (đã dùng trên Fedora, KDE Wayland) | Đầy đủ |
-| Windows | Mới kiểm tra biên dịch: chưa có icon khay, ô DPI, tự khởi động. Cần bản Windows dùng được thì lấy bản Python/Qt cũ ở commit [`5a7f14d`](https://github.com/hdung274520/EM625x100v112/tree/5a7f14d/windows-native) |
+| Windows | Chưa dùng được đầy đủ: mới kiểm tra biên dịch, chưa có icon khay, ô DPI, tự khởi động |
 
 ## Cài đặt trên Fedora
 

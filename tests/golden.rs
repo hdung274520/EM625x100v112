@@ -1,5 +1,5 @@
-//! Whole profiles, byte for byte. `golden.json` was recorded from the former Python app, which
-//! this one replaces; the file format and the packets must stay the same.
+//! Whole profiles, byte for byte against `golden.json`: neither the stored file format nor the
+//! packets may change by accident.
 
 use std::time::Duration;
 

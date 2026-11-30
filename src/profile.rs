@@ -1,4 +1,4 @@
-//! Profiles (5 slots) and the shared macro library, stored in the same JSON file as the Python app.
+//! Profiles (5 slots) and the shared macro library, stored in one JSON file.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

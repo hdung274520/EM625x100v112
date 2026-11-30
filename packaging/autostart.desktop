@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nplay AIM
+Comment=Chạy nền ở khay hệ thống khi đăng nhập
+Exec=nplayaim --background
+Icon=input-mouse
+NoDisplay=true

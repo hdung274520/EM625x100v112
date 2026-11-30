@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nplay AIM
+GenericName=Cấu hình chuột gaming
+Comment=Nút bấm, DPI, đèn LED, polling rate, macro cho chuột Nplay AIM10 / M220
+Exec=nplayaim
+Icon=input-mouse
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=mouse;dpi;macro;gaming;chuột;
+StartupWMClass=io.github.nplayaim.Control

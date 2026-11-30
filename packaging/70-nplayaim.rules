@@ -1,0 +1,4 @@
+# Nplay AIM10 / M220 (cable 248a:5b2e, wireless receiver 248a:5b2f): the user of the active seat
+# gets raw HID access. Must sort before 73-seat-late.rules for "uaccess" to apply.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="248a", ATTRS{idProduct}=="5b2e", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="248a", ATTRS{idProduct}=="5b2f", TAG+="uaccess"

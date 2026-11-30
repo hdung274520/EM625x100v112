@@ -1,0 +1,62 @@
+[package]
+name = "nplayaim"
+version = "2.0.0"
+edition = "2024"
+description = "Cấu hình chuột gaming Nplay AIM10 / M220"
+license = "MIT"
+repository = "https://github.com/hdung274520/EM625x100v112"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/nplayaim", dest = "/usr/bin/nplayaim", mode = "755" },
+    { source = "packaging/io.github.nplayaim.Control.desktop", dest = "/usr/share/applications/io.github.nplayaim.Control.desktop", mode = "644" },
+    { source = "packaging/autostart.desktop", dest = "/etc/xdg/autostart/io.github.nplayaim.Control.desktop", mode = "644", config = true },
+    { source = "packaging/70-nplayaim.rules", dest = "/usr/lib/udev/rules.d/70-nplayaim.rules", mode = "644" },
+    { source = "LICENSE", dest = "/usr/share/licenses/nplayaim/LICENSE", mode = "644", doc = true },
+    { source = "assets/fonts/BeVietnamPro-OFL.txt", dest = "/usr/share/licenses/nplayaim/BeVietnamPro-OFL.txt", mode = "644" },
+    { source = "assets/fonts/ChakraPetch-OFL.txt", dest = "/usr/share/licenses/nplayaim/ChakraPetch-OFL.txt", mode = "644" },
+    { source = "assets/fonts/Phosphor-LICENSE.txt", dest = "/usr/share/licenses/nplayaim/Phosphor-LICENSE.txt", mode = "644" },
+]
+# Applies the udev rule to a mouse that is already plugged in.
+post_install_script = "udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw --action=change || :"
+
+# Libraries that are loaded at run time and so are not found by dependency detection.
+[package.metadata.generate-rpm.requires]
+libwayland-client = "*"
+libxkbcommon = "*"
+libglvnd-egl = "*"
+
+[package.metadata.generate-rpm.recommends]
+xdg-desktop-portal = "*"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dependencies.hidapi]
+version = "2.6"
+default-features = false
+features = ["linux-native-basic-udev", "windows-native"]
+
+[dependencies.eframe]
+version = "0.37"
+default-features = false
+features = ["glow", "wayland", "x11", "default_fonts", "system_fonts"]
+
+[dependencies.image]
+version = "0.25"
+default-features = false
+features = ["png"]
+
+[dependencies.rfd]
+version = "0.18"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"] }
+notify-rust = "4"
+zbus = "5"
+smithay-client-toolkit = { version = "0.21", default-features = false }

@@ -1,10 +1,5 @@
-__pycache__/
-*.pyc
-
-# Windows build output
-windows-native/build/
-windows-native/dist/
-windows-native/*.spec
+# Rust build output
+/target/
 
 # Editors
 .vscode/

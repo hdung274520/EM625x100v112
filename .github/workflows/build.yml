@@ -1,0 +1,79 @@
+name: build
+
+on:
+  push:
+    branches: [main, windows-support]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup component add clippy rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update; rustup component add clippy
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+
+      - name: Smoke test (no mouse on this machine)
+        run: |
+          $exe = "target\release\nplayaim.exe"
+          function Run($arguments, $expected) {
+            $p = Start-Process $exe -ArgumentList $arguments -Wait -PassThru -NoNewWindow -RedirectStandardError err.txt
+            Get-Content err.txt -Encoding utf8
+            if ($p.ExitCode -ne $expected) { throw "'$arguments' exited with $($p.ExitCode), expected $expected" }
+          }
+          Run "polling 9" 2
+          Run "info" 1
+          $first = Start-Process $exe -ArgumentList "--background" -PassThru
+          Start-Sleep 5
+          if ($first.HasExited) { throw "background instance exited with $($first.ExitCode)" }
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(15000)) { throw "a second instance kept running" }
+          Start-Sleep 5
+          $first.Refresh()
+          if ($first.HasExited) { throw "first instance died when asked to open: $($first.ExitCode)" }
+          Write-Host "window title of the running instance: '$($first.MainWindowTitle)'"
+          Stop-Process -Id $first.Id
+
+      - name: Build installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          & $iscc "/DAppVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - name: Install and uninstall silently
+        run: |
+          $setup = Get-Item target\installer\NplayAIM-Setup-*.exe
+          $run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          $app = "$env:LOCALAPPDATA\Programs\NplayAIM"
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /TASKS=autostart" -Wait
+          if (-not (Test-Path "$app\nplayaim.exe")) { throw "not installed" }
+          Get-ItemPropertyValue $run "Nplay AIM"
+          Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Test-Path "$app\nplayaim.exe") { throw "not removed" }
+          if ((Get-Item $run).Property -contains "Nplay AIM") { throw "autostart value left behind" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NplayAIM-windows
+          path: |
+            target/installer/*.exe
+            target/release/nplayaim.exe
+          if-no-files-found: error

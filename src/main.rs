@@ -1,5 +1,8 @@
 //! Without arguments (or with `--background`): the app. Otherwise a small CLI.
 
+// No console window behind the app on Windows; the CLI attaches to its parent's console.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod gui;
 
 use std::process::ExitCode;
@@ -121,6 +124,7 @@ fn run(command: Command) -> Result<()> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    gui::prepare(!matches!(args[..], [] | ["--background"]));
     match args[..] {
         [] => return gui::run(false),
         ["--background"] => return gui::run(true),

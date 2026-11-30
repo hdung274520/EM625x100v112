@@ -9,8 +9,22 @@ Hỗ trợ đầu thu không dây USB `248a:5b2f` và cáp USB `248a:5b2e`.
 
 | Hệ điều hành | Tình trạng |
 |---|---|
-| Linux (đã dùng trên Fedora, KDE Wayland) | Đầy đủ |
-| Windows | Chưa dùng được đầy đủ: mới kiểm tra biên dịch, chưa có icon khay, ô DPI, tự khởi động |
+| Linux | Đã dùng trên Fedora, KDE Wayland |
+| Windows 10/11 (64-bit) | Build và kiểm thử tự động trên GitHub Actions; chưa thử với chuột thật |
+
+## Cài đặt trên Windows
+
+1. Vào [Actions → build](https://github.com/hdung274520/EM625x100v112/actions/workflows/build.yml), mở lần chạy
+   thành công mới nhất và tải **NplayAIM-windows** ở mục *Artifacts* (cần đăng nhập GitHub).
+2. Giải nén, chạy `NplayAIM-Setup-<phiên bản>.exe`. Không cần quyền admin, không cần driver.
+   File chưa ký số nên SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
+3. Chọn **Chạy nền khi đăng nhập Windows** trong bộ cài, hoặc bật sau trong **Tùy chọn**.
+
+Gỡ tại **Settings → Apps**. Hồ sơ lưu tại `%APPDATA%\nplayaim\state.json`.
+
+Tự build: cài [Rust](https://rustup.rs) (kèm Visual Studio Build Tools), rồi `cargo build --release`.
+Tạo bộ cài bằng [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+`ISCC /DAppVersion=2.0.0 packaging\windows\installer.iss`.
 
 ## Cài đặt trên Fedora
 
@@ -49,14 +63,14 @@ Hồ sơ lưu tại `~/.config/nplayaim/state.json`.
 
 Đóng cửa sổ thì app vẫn ở khay hệ thống. Menu khay: chọn mức DPI, đổi hồ sơ, cách hiển thị DPI, thoát.
 
-- **Hiện nhanh** (mặc định): khi đổi DPI, một ô hiện số ở góc dưới phải trong 2,5 giây. Nơi không hỗ trợ
-  Wayland layer-shell (GNOME, X11) thì hiện thông báo.
+- **Hiện nhanh** (mặc định): khi đổi DPI, một ô hiện số ở góc dưới phải trong 2,5 giây. Trên Linux không hỗ
+  trợ Wayland layer-shell (GNOME, X11) thì hiện thông báo.
 - **Luôn hiện:** vẽ số DPI lên icon khay.
 
 ### Giao diện
 
-Màu đi theo hệ thống và tự đổi trong vài giây: trên KDE lấy cả bảng màu, desktop khác lấy sáng/tối và màu
-nhấn. Chữ luôn được chỉnh để đủ tương phản.
+Màu đi theo hệ thống và tự đổi trong vài giây: trên KDE lấy cả bảng màu; Windows và desktop Linux khác lấy
+sáng/tối và màu nhấn. Chữ luôn được chỉnh để đủ tương phản.
 
 ### Dòng lệnh
 
@@ -67,6 +81,9 @@ nplayaim polling 1000
 nplayaim apply 2                   # ghi hồ sơ 2 vào chuột
 nplayaim reset                     # khôi phục cài đặt gốc
 ```
+
+Trên Windows lệnh là `nplayaim.exe` trong thư mục cài đặt. App không có cửa sổ console riêng nên dấu nhắc lệnh
+không đợi lệnh chạy xong; dùng `start /wait` nếu cần.
 
 ### Hạn chế
 
@@ -90,7 +107,7 @@ sudo udevadm control --reload && sudo udevadm trigger
 ```
 src/            lõi (protocol, actions, profile, core, palette, device) và gui/
 tests/          so gói tin với phần mềm gốc và với hồ sơ mẫu
-packaging/      udev rule, mục menu, mục tự khởi động
+packaging/      udev rule, mục menu, mục tự khởi động; windows/ có icon và bộ cài
 PROTOCOL.md     giao thức HID đã dịch ngược
 ```
 

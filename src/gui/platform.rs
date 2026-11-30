@@ -16,7 +16,7 @@ use nplayaim::palette::Palette;
 use zbus::blocking::Connection;
 use zbus::zvariant::OwnedValue;
 
-use super::{APP_NAME, Event, Snapshot, TrayCommand, osd};
+use super::{APP_NAME, Event, Snapshot, TrayCommand, badge, osd};
 
 const APP_ID: &str = "io.github.nplayaim.Control";
 const DPI_LABELS: [(&str, &str); 3] = [
@@ -24,6 +24,9 @@ const DPI_LABELS: [(&str, &str); 3] = [
     ("always", "Luôn hiện trên icon"),
     ("off", "Không hiện"),
 ];
+
+/// Nothing to set up before the app starts.
+pub fn prepare(_command_line: bool) {}
 
 struct Icon {
     events: Sender<Event>,
@@ -98,7 +101,10 @@ impl ksni::Tray for Icon {
         vec![ksni::Icon {
             width: 64,
             height: 64,
-            data: osd::badge(&self.shown.short_dpi, 64, self.shown.badge),
+            // ARGB in network byte order
+            data: badge::badge(&self.shown.short_dpi, 64, self.shown.badge)
+                .flat_map(|[r, g, b]| [255, r, g, b])
+                .collect(),
         }]
     }
 

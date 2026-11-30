@@ -1,12 +1,11 @@
-//! A click-through DPI box in the bottom-right corner (Wayland layer shell), and the same pixel
-//! font for the tray badge.
+//! A click-through DPI box in the bottom-right corner (Wayland layer shell).
 
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use nplayaim::palette::Palette;
-use nplayaim::protocol::Rgb;
 
+use super::badge::{lit, text_columns};
 use smithay_client_toolkit::compositor::{CompositorHandler, CompositorState, Region};
 use smithay_client_toolkit::output::{OutputHandler, OutputState};
 use smithay_client_toolkit::reexports::client::globals::registry_queue_init;
@@ -26,61 +25,6 @@ pub type Message = (String, Palette);
 const VISIBLE: Duration = Duration::from_millis(2500);
 const CELL: i32 = 6;
 const HEIGHT: i32 = 5 * CELL + 32;
-
-/// 3x5 glyphs, rows top first. shortcut: only what DPI texts need; use a real font if the box
-/// ever has to show words.
-fn glyph(c: u8) -> [u8; 5] {
-    match c {
-        b'0' => [7, 5, 5, 5, 7],
-        b'1' => [2, 6, 2, 2, 7],
-        b'2' => [7, 1, 7, 4, 7],
-        b'3' => [7, 1, 7, 1, 7],
-        b'4' => [5, 5, 7, 1, 1],
-        b'5' => [7, 4, 7, 1, 7],
-        b'6' => [7, 4, 7, 5, 7],
-        b'7' => [7, 1, 1, 1, 1],
-        b'8' => [7, 5, 7, 5, 7],
-        b'9' => [7, 5, 7, 1, 7],
-        b'D' => [6, 5, 5, 5, 6],
-        b'P' => [7, 5, 7, 4, 4],
-        b'I' => [7, 2, 2, 2, 7],
-        b'k' => [4, 5, 6, 6, 5],
-        b'.' => [0, 0, 0, 0, 2],
-        _ => [0; 5],
-    }
-}
-
-fn text_columns(text: &str) -> i32 {
-    text.len() as i32 * 4 - 1
-}
-
-/// Is the pixel inside `text`, centred in a `w` x `h` box with cells of `cx` x `cy`?
-fn lit(text: &str, (w, h): (i32, i32), (cx, cy): (i32, i32), x: i32, y: i32) -> bool {
-    let col = (x - (w - text_columns(text) * cx) / 2).div_euclid(cx);
-    let row = (y - (h - 5 * cy) / 2).div_euclid(cy);
-    if col < 0 || !(0..5).contains(&row) || col % 4 == 3 {
-        return false;
-    }
-    text.as_bytes()
-        .get(col as usize / 4)
-        .is_some_and(|&c| glyph(c)[row as usize] & (4 >> (col % 4)) != 0)
-}
-
-/// Square red icon with white text, as ARGB bytes in network order.
-pub fn badge(text: &str, size: i32, (fill, ink): (Rgb, Rgb)) -> Vec<u8> {
-    let argb = |[r, g, b]: Rgb| [255, r, g, b];
-    let cx = ((size - 4) / text_columns(text).max(1)).max(1);
-    let cy = (cx * 2).min((size - 8) / 5);
-    (0..size * size)
-        .flat_map(|i| {
-            if lit(text, (size, size), (cx, cy), i % size, i / size) {
-                argb(ink)
-            } else {
-                argb(fill)
-            }
-        })
-        .collect()
-}
 
 /// Shows each received text for a moment. `fallback` is used where the box cannot be drawn.
 pub fn run(texts: Receiver<Message>, fallback: impl Fn(&str)) {

@@ -2,11 +2,12 @@
 //! exists; the main thread only creates a window when one is asked for.
 
 mod app;
+mod badge;
 mod dialogs;
 mod macros;
-#[cfg(target_os = "linux")]
+#[cfg_attr(windows, path = "osd_windows.rs")]
 mod osd;
-#[cfg_attr(not(target_os = "linux"), path = "platform_stub.rs")]
+#[cfg_attr(windows, path = "platform_windows.rs")]
 mod platform;
 mod theme;
 mod widgets;
@@ -28,8 +29,9 @@ use serde_json::json;
 const APP_NAME: &str = "Nplay AIM";
 const POLL: Duration = Duration::from_secs(5);
 
+pub use platform::prepare;
+
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(target_os = "linux"), allow(dead_code))] // sent by the tray
 pub enum TrayCommand {
     SelectLevel(usize),
     Profile(usize),
@@ -37,7 +39,6 @@ pub enum TrayCommand {
     ToggleNotify,
 }
 
-#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub enum Event {
     /// The window changed something: refresh the tray and the write schedule.
     Changed,

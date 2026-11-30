@@ -19,7 +19,7 @@ use serde_json::json;
 use super::dialogs::{Confirm, Dialog, Keyboard, Outcome};
 use super::macros::MacroPage;
 use super::theme::{self, colors, icon};
-use super::{APP_NAME, Event, Shared, Snapshot, dpi_label, flag, platform, widgets};
+use super::{APP_NAME, Event, Shared, Snapshot, badge, dpi_label, flag, platform, widgets};
 
 const LIGHT_MODES: [(u8, &str); 4] = [
     (LIGHT_OFF, "Tắt"),
@@ -105,9 +105,7 @@ fn palette(shared: &Shared, ctx: &egui::Context) -> Palette {
 }
 
 fn load_art(ctx: &egui::Context) -> Option<egui::TextureHandle> {
-    let png = image::load_from_memory(include_bytes!("../../assets/mouse.png"))
-        .ok()?
-        .to_rgba8();
+    let png = image::load_from_memory(badge::MOUSE_PNG).ok()?.to_rgba8();
     let size = [png.width() as usize, png.height() as usize];
     let pixels = egui::ColorImage::from_rgba_unmultiplied(size, &png);
     Some(ctx.load_texture("mouse", pixels, egui::TextureOptions::LINEAR))
@@ -120,7 +118,13 @@ pub fn show(shared: Arc<Shared>) -> eframe::Result {
             .with_title(APP_NAME)
             .with_app_id("io.github.nplayaim.Control")
             .with_inner_size([1040.0, 700.0])
-            .with_min_inner_size([760.0, 520.0]),
+            .with_min_inner_size([760.0, 520.0])
+            // Linux takes the icon from the desktop entry instead.
+            .with_icon(egui::IconData {
+                rgba: badge::app_icon(64),
+                width: 64,
+                height: 64,
+            }),
         ..Default::default()
     };
     eframe::run_native(

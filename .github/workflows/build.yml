@@ -46,10 +46,12 @@ jobs:
           Start-Sleep 5
           $first.Refresh()
           if ($first.HasExited) { throw "first instance died when asked to open: $($first.ExitCode)" }
-          Write-Host "window title of the running instance: '$($first.MainWindowTitle)'"
+          $title = $first.MainWindowTitle
           Stop-Process -Id $first.Id
           Start-Sleep 1
           Write-Host "--- app log"; Get-Content app.txt -Encoding utf8
+          Write-Host "window title of the running instance: '$title'"
+          if ($title -ne "Nplay AIM") { throw "the window did not open" }
 
       - name: Build installer
         run: |

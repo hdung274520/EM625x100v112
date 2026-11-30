@@ -62,6 +62,9 @@ zbus = "5"
 smithay-client-toolkit = { version = "0.21", default-features = false }
 
 [target."cfg(windows)".dependencies]
+# DirectX renderer: also works in virtual machines and over Remote Desktop, where the default
+# OpenGL one finds only OpenGL 1.1.
+eframe = { version = "0.37", default-features = false, features = ["wgpu"] }
 notify-rust = "4"
 tray-icon = { version = "0.27", default-features = false }
 windows-sys = { version = "0.61", features = [

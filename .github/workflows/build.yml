@@ -38,7 +38,7 @@ jobs:
           }
           Run "polling 9" 2
           Run "info" 1
-          $first = Start-Process $exe -ArgumentList "--background" -PassThru
+          $first = Start-Process $exe -ArgumentList "--background" -PassThru -RedirectStandardError app.txt
           Start-Sleep 5
           if ($first.HasExited) { throw "background instance exited with $($first.ExitCode)" }
           $second = Start-Process $exe -PassThru
@@ -48,6 +48,8 @@ jobs:
           if ($first.HasExited) { throw "first instance died when asked to open: $($first.ExitCode)" }
           Write-Host "window title of the running instance: '$($first.MainWindowTitle)'"
           Stop-Process -Id $first.Id
+          Start-Sleep 1
+          Write-Host "--- app log"; Get-Content app.txt -Encoding utf8
 
       - name: Build installer
         run: |
